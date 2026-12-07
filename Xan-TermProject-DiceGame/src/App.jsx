@@ -87,6 +87,47 @@ function App() {
     setNotice("");
   };
 
+  const dropDie = (event, skillId, color) => {
+    event.preventDefault();
+    const dieId = event.dataTransfer.getData("text/plain");
+    const die = roundDice.find((item) => item.id === dieId);
+    if (!die || die.color !== color) return;
+
+    const targetKey = `${skillId}:${color}`;
+    setAssignments((current) => {
+      const next = { ...current };
+      for (const [socketKey, assignedDie] of Object.entries(next)) {
+        if (assignedDie.id === die.id) delete next[socketKey];
+      }
+      next[targetKey] = die;
+      return next;
+    });
+    const replacedDie = assignments[targetKey];
+    setHandDice((current) => {
+      const next = current.filter((item) => item.id !== die.id);
+      if (replacedDie && replacedDie.id !== die.id && !next.some((item) => item.id === replacedDie.id)) {
+        next.push(replacedDie);
+      }
+      return next;
+    });
+    setResults((current) => ({ ...current, [skillId]: null }));
+  };
+
+  const returnDieToHand = (event) => {
+    event.preventDefault();
+    const dieId = event.dataTransfer.getData("text/plain");
+    const die = roundDice.find((item) => item.id === dieId);
+    if (!die) return;
+    setAssignments((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([, assignedDie]) => assignedDie.id !== dieId),
+      ),
+    );
+    setHandDice((current) =>
+      current.some((item) => item.id === dieId) ? current : [...current, die],
+    );
+  };
+
   return(
     <form>
       <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
