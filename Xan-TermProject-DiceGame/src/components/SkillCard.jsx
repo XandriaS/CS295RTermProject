@@ -1,4 +1,4 @@
-import { DiceIcon, RolledDie} from "Dice.jsx";
+import { DiceIcon } from "Dice.jsx";
 import cardGrey from "../images/Background_Card_Grey.png";
 import cardMedium from "../images/Background_Card_Medium.png";
 import blueSocket from "../images/blueSocket.png";
@@ -135,7 +135,7 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
                     }}
                     className="cursor-grab active:cursor-grabbing"
                   >
-                    <RolledDie die={die} />
+                    <DiceIcon color={die.color} />
                   </span>
                 ) : (
                   //and if one has not

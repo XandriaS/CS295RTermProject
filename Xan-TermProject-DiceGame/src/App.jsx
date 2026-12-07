@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { DiceIcon } from "./components/Dice.jsx";
 import { SkillCard } from "./components/SkillCard.jsx";
 
@@ -39,6 +39,53 @@ function App() {
   const [foxError, setFoxError] = useState("");
   const [isFetchingFox, setIsFetchingFox] = useState(false);
   const [notice, setNotice] = useState("");
+
+  const activeSkills = skills.filter((skill) => selectedSkills.includes(skill.id));
+
+  const toggleSkill = (skillId) => {
+    setSelectedSkills((current) =>
+      current.includes(skillId)
+        ? current.filter((id) => id !== skillId)
+        : [...current, skillId],
+    );
+  };
+
+  const startGame = (event) => {
+    event.preventDefault();
+    const dice = Object.entries(counts).flatMap(([color, count]) =>
+      Array.from({ length: count }, (_, index) => ({
+        id: `${color}-${index}`,
+        color,
+        face: 1,
+      })),
+    );
+    setBagDice(dice);
+    setRoundDice([]);
+    setHandDice([]);
+    setAssignments({});
+    setResults({});
+    setNotice("");
+    setStarted(true);
+  };
+
+  const drawDice = () => {
+    if (bagDice.length === 0) {
+      setNotice("The bag is empty. Refill it to draw again.");
+      return;
+    }
+
+    const available = [...bagDice];
+    const drawn = [];
+    for (let index = 0; index < handSize && available.length > 0; index += 1) {
+      const randomIndex = Math.floor(Math.random() * available.length);
+      drawn.push(available.splice(randomIndex, 1)[0]);
+    }
+
+    setBagDice(available);
+    setRoundDice((current) => [...current, ...drawn]);
+    setHandDice((current) => [...current, ...drawn]);
+    setNotice("");
+  };
 
   return(
     <form>
