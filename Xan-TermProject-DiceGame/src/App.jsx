@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DiceIcon } from "./components/Dice.jsx";
 import { SkillCard } from "./components/SkillCard.jsx";
+import bagImage from "./images/bag.png";
 
 const skills = [
   { id: "cleave", name: "Cleave", colors: ["red", "blue"] },
@@ -193,107 +194,296 @@ function App() {
   };
 
   return(
-    <form>
-      <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
-        <SectionHeading
-          eyebrow="Step 01"
-          title="Build your dice pool"
-          detail="Choose how many dice of each color go in the bag."
-        />
-        <div className="space-y-3">
-          {(["white", "blue", "red"]).map((color) => (
-            //the above line goes over the array of colors and creates a label and input for each.
-            <label
-              key={color}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-white/[0.035] p-3.5 transition hover:border-white/15"
-            >
-              <span className="flex items-center gap-3">
-                <DiceIcon color={color} className="h-12 w-12" />
-                <span>
-                  <span className="block font-semibold capitalize text-slate-100">{color} dice</span>
-                  <span className="text-xs text-slate-500">Six-sided</span>
-                </span>
-              </span>
-              <input
-                type="number"
-                min="1"
-                max="6"
-                required
-                value={counts[color]}
-                aria-label={`${color} dice count`}
-                onChange={(event) =>
-                  setCounts((current) => ({ ...current, [color]: Number(event.target.value) }))
-                }
-                className="h-11 w-16 rounded-xl border border-white/10 bg-slate-950/70 text-center text-lg font-bold text-white outline-none transition focus:border-amber-300/60"
-              />
-            </label>
-          ))}
+    <main className="mx-auto min-h-screen max-w-7xl px-4 pb-12 pt-6 sm:px-7 sm:pt-10">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl">Xan's Dice Builder - CS295R Term Project</h1>
+          </div>
         </div>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full border border-white/10 bg-white/4 px-3 py-1.5 text-xs text-slate-300">
+            {started ? "In game" : "Setup"}
+          </span>
+          {started && (
+            <button
+              type="button"
+              onClick={returnToSetup}
+              className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:bg-white/5"
+            >
+              Edit setup
+            </button>
+          )}
+        </div>
+      </header>
 
-        <div className="mt-7 border-t border-white/10 pt-6">
-          <label htmlFor="hand-size" className="mb-3 flex items-end justify-between gap-3">
-            <span>
-              <span className="block font-semibold text-white">Hand size</span>
-              <span className="mt-1 block text-xs text-slate-500">Dice drawn each time you search the bag.</span>
-            </span>
-            <span className="text-2xl font-bold text-amber-200">{handSize}</span>
-          </label>
-          <input
-            id="hand-size"
-            type="range"
-            min="2"
-            max="6"
-            value={handSize}
-            onChange={(event) => setHandSize(Number(event.target.value))}
-            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-300"
-          />
-          <div className="mt-1 flex justify-between text-[10px] font-medium text-slate-600">
-            <span>2 dice</span>
-            <span>6 dice</span>
+      {/*"build your pool" section*/}    
+      <section className="mb-7 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/55 px-5 py-6 shadow-2xl shadow-black/10 backdrop-blur sm:px-8 sm:py-8">
+        <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+          <div>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white sm:text-base">
+              {started
+                ? (
+                  <>
+                    1. Click on the dice bag to pull a hand <br/>
+                    2. Drag dice into matching color sockets <br/>
+                    3. Click on the skill card to roll
+                    </>
+                    )
+                : (
+                  <>
+                    1. Build your dice pool by selecting how many of each die color you want <br/>
+                    2. Choose a hand size <br/>
+                    3. Select the skill cards you want to use
+                    </>
+                    )
+                  }
+            </p>
+          </div>
+          <div className="hidden items-center gap-2 md:flex" aria-hidden="true">
+            {["white", "blue", "red"].map((color) => (
+              <div key={color} className="rounded-2xl border border-white/10 bg-black/20 p-2">
+                <DiceIcon color={color} className="h-14 w-14" />
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
-        <SectionHeading
-          eyebrow="Step 02"
-          title="Choose your skills"
-          detail="Select the cards you want to take with you."
-          action={
-            <span className="rounded-full border border-amber-200/20 bg-amber-200/10 px-3 py-1.5 text-xs font-semibold text-amber-100">
-              {selectedSkills.length} selected
-            </span>
-          }
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
-          {skills.map((skill) => (
-            <SkillCard
-              key={skill.id}
-              skill={skill}
-              selected={selectedSkills.includes(skill.id)}
-              onClick={() => toggleSkill(skill.id)}
-              assignments={{}}
+      {/*this is the setup portion of the game*/}
+      {!started ? (
+        //this form handles submitting when you have chosen your options. this includes dice amounts, hand size, and skill card choices.
+        //When the form is submitted, it calls startGame.
+        //Classname grid-cols is what controls the relative size of the 2 columns.
+        <form onSubmit={startGame} className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
+            <SectionHeading
+              eyebrow="Step 01"
+              title="Build your dice pool"
+              detail="Choose how many dice of each color go in the bag."
             />
-          ))}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-          <p className="text-xs text-slate-500">
-            {selectedSkills.length === 0
-              ? "Select at least one skill card to start."
-              : "You can change your dice and cards between runs."}
-          </p>
-          <button
-            type="submit"
-            disabled={selectedSkills.length === 0}
-            className="rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Start your run <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </section>
-    </form>
+            <div className="space-y-3">
+              {(["white", "blue", "red"]).map((color) => (
+                //the above line goes over the array of colors and creates a label and input for each.
+                <label
+                  key={color}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-white/[0.035] p-3.5 transition hover:border-white/15"
+                >
+                  <span className="flex items-center gap-3">
+                    <DiceIcon color={color} className="h-12 w-12" />
+                    <span>
+                      <span className="block font-semibold capitalize text-slate-100">{color} dice</span>
+                      <span className="text-xs text-slate-500">Six-sided</span>
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="6"
+                    required
+                    value={counts[color]}
+                    aria-label={`${color} dice count`}
+                    onChange={(event) =>
+                      setCounts((current) => ({ ...current, [color]: Number(event.target.value) }))
+                    }
+                    className="h-11 w-16 rounded-xl border border-white/10 bg-slate-950/70 text-center text-lg font-bold text-white outline-none transition focus:border-amber-300/60"
+                  />
+                </label>
+              ))}
+            </div>
 
-          
+            <div className="mt-7 border-t border-white/10 pt-6">
+              <label htmlFor="hand-size" className="mb-3 flex items-end justify-between gap-3">
+                <span>
+                  <span className="block font-semibold text-white">Hand size</span>
+                  <span className="mt-1 block text-xs text-slate-500">Dice drawn each time you search the bag.</span>
+                </span>
+                <span className="text-2xl font-bold text-amber-200">{handSize}</span>
+              </label>
+              <input
+                id="hand-size"
+                type="range"
+                min="2"
+                max="6"
+                value={handSize}
+                onChange={(event) => setHandSize(Number(event.target.value))}
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-300"
+              />
+              <div className="mt-1 flex justify-between text-[10px] font-medium text-slate-600">
+                <span>2 dice</span>
+                <span>6 dice</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
+            <SectionHeading
+              eyebrow="Step 02"
+              title="Choose your skills"
+              detail="Select the cards you want to take with you."
+              action={
+                <span className="rounded-full border border-amber-200/20 bg-amber-200/10 px-3 py-1.5 text-xs font-semibold text-amber-100">
+                  {selectedSkills.length} selected
+                </span>
+              }
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              {skills.map((skill) => (
+                <SkillCard
+                  key={skill.id}
+                  skill={skill}
+                  selected={selectedSkills.includes(skill.id)}
+                  onClick={() => toggleSkill(skill.id)}
+                  assignments={{}}
+                />
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+              <p className="text-xs text-slate-500">
+                {selectedSkills.length === 0
+                  ? "Select at least one skill card to start."
+                  : "You can change your dice and cards between runs."}
+              </p>
+              <button
+                type="submit"
+                disabled={selectedSkills.length === 0}
+                className="rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Start your run <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        </form>
+
+      //this is where the game portion starts
+      ) : (
+        <div className="space-y-6">
+          <section className="grid gap-6 lg:grid-cols-[0.72fr_1.28fr]">
+            <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-6">
+              <SectionHeading
+                eyebrow="The bag"
+                title="Draw your hand"
+                detail={`${bagDice.length} ${bagDice.length === 1 ? "die" : "dice"} remaining`}
+              />
+              <button
+                type="button"
+                onClick={drawDice}
+                disabled={bagDice.length === 0}
+                className="group flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-4 text-left transition hover:border-amber-200/30 hover:bg-black/30 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <img
+                  src={bagImage}
+                  alt=""
+                  className="h-55 w-55 object-contain transition group-hover:scale-105"
+                />
+                <span>
+                  <span className="block font-bold text-white">
+                    {bagDice.length > 0 ? `Draw up to ${handSize} dice` : "Bag is empty"}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-400">
+                    {bagDice.length > 0 ? "Click the bag to draw a random hand." : "Refill to start another round."}
+                  </span>
+                </span>
+              </button>
+
+              <div
+                className="mt-5 rounded-2xl border border-dashed border-white/10 bg-black/15 p-4"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={returnDieToHand}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-300">Your hand</h3>
+                  <span className="text-xs text-slate-500">{handDice.length} dice</span>
+                </div>
+                {handDice.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {handDice.map((die) => (
+                      <span
+                        key={die.id}
+                        draggable="true"
+                        onDragStart={(event) => {
+                          event.dataTransfer.setData("text/plain", die.id);
+                          event.dataTransfer.effectAllowed = "move";
+                        }}
+                        aria-label={`${die.color} die; drag to a matching slot`}
+                        className={`cursor-grab rounded-xl border border-white/10 bg-slate-950/40 p-1 transition hover:-translate-y-1 hover:ring-2 active:cursor-grabbing`}
+                      >
+                        <DiceIcon color={die.color} className="h-12 w-12" />
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs leading-5 text-slate-500">
+                    {roundDice.length > 0
+                      ? "Your available dice are on skill cards. Drag them back here to remove them from a slot."
+                      : "Draw from the bag to get started."}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-6">
+              <SectionHeading
+                eyebrow="The roll"
+                title="Play a skill"
+                detail="Drop each die into a matching color slot, then roll the card."
+              />
+              {notice && (
+                <p role="status" className="mb-4 rounded-xl border border-amber-200/15 bg-amber-200/5 px-4 py-3 text-sm text-amber-100">
+                  {notice}
+                </p>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {activeSkills.map((skill) => (
+                  <SkillCard
+                    key={skill.id}
+                    skill={skill}
+                    rollable
+                    assignments={assignments}
+                    result={results[skill.id] ?? null}
+                    onDrop={dropDie}
+                    onRoll={() => rollSkill(skill)}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="grid gap-5 rounded-3xl border border-white/10 bg-slate-900/50 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+            <div className="flex items-center gap-4">
+              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/10 bg-black/20 text-2xl">
+                {fox ? (
+                  <img src={fox} alt="A fox for good luck" className="h-full w-full rounded-2xl object-cover" />
+                ) : (
+                  <span aria-hidden="true">🦊</span>
+                )}
+              </div>
+              <div>
+                <h2 className="font-semibold text-white">Return your dice to the bag and get a new fox for luck.</h2>
+                {foxError && (
+                  <p role="alert" className="mt-1 text-xs text-rose-300">
+                    Dice were refilled, but the fox image could not load: {foxError}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={refillBag}
+              disabled={isFetchingFox}
+              className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white transition hover:border-amber-200/40 hover:bg-amber-200/5 disabled:cursor-wait disabled:opacity-50"
+            >
+              {isFetchingFox ? "Refilling..." : "Refill bag"}
+            </button>
+          </section>
+        </div>
+      )}
+
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-5 text-[11px] text-slate-600">
+        <span>CS295R Term Project</span>
+      </footer>
+    </main>
   );
 }
 

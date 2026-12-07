@@ -1,4 +1,4 @@
-import { DiceIcon } from "Dice.jsx";
+import { DiceIcon } from "./Dice.jsx";
 import cardGrey from "../images/Background_Card_Grey.png";
 import cardMedium from "../images/Background_Card_Medium.png";
 import blueSocket from "../images/blueSocket.png";
