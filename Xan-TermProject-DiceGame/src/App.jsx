@@ -128,6 +128,70 @@ function App() {
     );
   };
 
+  const rollSkill = (skill) => {
+    const keys = skill.colors.map((color) => `${skill.id}:${color}`);
+    const dice = keys.map((key) => assignments[key]).filter(Boolean);
+    if (dice.length === 0) {
+      setNotice(`Add a ${skill.colors.join(" and ")} die to ${skill.name} before rolling.`);
+      return;
+    }
+    const rolledDice = dice.map((die) => ({
+      ...die,
+      face: Math.floor(Math.random() * 6) + 1,
+    }));
+    setAssignments((current) => {
+      const next = { ...current };
+      keys.forEach((key) => delete next[key]);
+      return next;
+    });
+    setRoundDice((current) =>
+      current.map((die) => rolledDice.find((rolled) => rolled.id === die.id) ?? die),
+    );
+    setResults((current) => ({
+      ...current,
+      [skill.id]: rolledDice.reduce((sum, die) => sum + die.face, 0),
+    }));
+    setNotice("");
+  };
+
+  const refillBag = async () => {
+    setBagDice((current) => [
+      ...current,
+      ...roundDice.map((die) => ({ ...die, face: 1 })),
+    ]);
+    setRoundDice([]);
+    setHandDice([]);
+    setAssignments({});
+    setResults({});
+    setNotice("All dice returned to the bag.");
+    setFoxError("");
+    setIsFetchingFox(true);
+    try {
+      const response = await fetch("https://randomfox.ca/floof");
+      if (!response.ok) throw new Error(`Fox service returned ${response.status}`);
+      const data = await response.json();
+      if (typeof data.image !== "string" || !data.image) {
+        throw new Error("Fox service returned an invalid image.");
+      }
+      setFox(data.image);
+    } catch (error) {
+      setFoxError(error instanceof Error ? error.message : "Could not load a fox image.");
+    } finally {
+      setIsFetchingFox(false);
+    }
+  };
+
+  const returnToSetup = () => {
+    setStarted(false);
+    setBagDice([]);
+    setRoundDice([]);
+    setHandDice([]);
+    setAssignments({});
+    setResults({});
+    setFoxError("");
+    setNotice("");
+  };
+
   return(
     <form>
       <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
