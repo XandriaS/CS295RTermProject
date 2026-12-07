@@ -1,3 +1,7 @@
+# AI USAGE
+I used copilot to translate parts of my original project into React, as well as used it for styling. The more complex logic was used as examples to build the less complex portions.
+AI was also used for the page setup and styling, based on my original web app.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

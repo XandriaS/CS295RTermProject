@@ -10,7 +10,7 @@ const skills = [
   { id: "leap", name: "Leap", colors: ["white", "blue"] },
 ];
 
-//this is ai generated styling, just needed something
+//this is ai generated styling, just needed something. Used copilot
 function SectionHeading({ eyebrow, title, detail, action }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -41,8 +41,10 @@ function App() {
   const [isFetchingFox, setIsFetchingFox] = useState(false);
   const [notice, setNotice] = useState("");
 
+  //this handles toggling the skill cards in setup
   const activeSkills = skills.filter((skill) => selectedSkills.includes(skill.id));
 
+  //This function is called when the form in setup is submitted
   const toggleSkill = (skillId) => {
     setSelectedSkills((current) =>
       current.includes(skillId)
@@ -88,6 +90,11 @@ function App() {
     setNotice("");
   };
 
+  //this is the drag and drop functionality
+  //I wanted to change it eventually so that white sockets will accept any color die.
+
+  //set assignments is mostly AI
+  //My original code was whacky and barely functional there, so I used this to learn the language better with Copilot
   const dropDie = (event, skillId, color) => {
     event.preventDefault();
     const dieId = event.dataTransfer.getData("text/plain");
@@ -114,6 +121,7 @@ function App() {
     setResults((current) => ({ ...current, [skillId]: null }));
   };
 
+  //this is how you return a dice to the hand, basically the same thing as above
   const returnDieToHand = (event) => {
     event.preventDefault();
     const dieId = event.dataTransfer.getData("text/plain");
@@ -129,6 +137,11 @@ function App() {
     );
   };
 
+  //This function rolls the dice in a skill card, tabulates them
+  //This is a bit bloated currently for what it does, am planning on changing how this is handled
+  //currently it may cause issues if a card has multiple of the same color requirements
+  //The idea is that the dice would handle how they are rolled and what the return is, so that you can have dice of different sizes
+  //or even handle odd returns, that mutate the outcome in some way.
   const rollSkill = (skill) => {
     const keys = skill.colors.map((color) => `${skill.id}:${color}`);
     const dice = keys.map((key) => assignments[key]).filter(Boolean);
@@ -155,6 +168,10 @@ function App() {
     setNotice("");
   };
 
+  //does what it says on the tin, refills the bag, sets states to empty lists
+  //the random fox is something grandfathered in from the last classes assignment requirements
+  //We needed to have some form of api call
+  //I kept it cuz it makes me laugh
   const refillBag = async () => {
     setBagDice((current) => [
       ...current,
@@ -193,6 +210,9 @@ function App() {
     setNotice("");
   };
 
+  //The styling for the website is AI
+  //But, there are a few wonderful assets drawn by my Partner
+  //Credit for the bag graphic, the dice, and the skill card backgrounds go to Delaney Starr
   return(
     <main className="mx-auto min-h-screen max-w-7xl px-4 pb-12 pt-6 sm:px-7 sm:pt-10">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -251,11 +271,9 @@ function App() {
         </div>
       </section>
 
-      {/*this is the setup portion of the game*/}
+      
       {!started ? (
         //this form handles submitting when you have chosen your options. this includes dice amounts, hand size, and skill card choices.
-        //When the form is submitted, it calls startGame.
-        //Classname grid-cols is what controls the relative size of the 2 columns.
         <form onSubmit={startGame} className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
           <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
             <SectionHeading

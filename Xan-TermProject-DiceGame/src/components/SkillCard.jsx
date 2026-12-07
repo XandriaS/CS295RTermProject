@@ -62,9 +62,7 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
       <button
       //button that controls both rolling the dice, as well as whether or not its selected
         type="button"
-      //onclick is checking if the card is currently rollable or not. durring setup, it uses onclick. during the game, onroll 
         onClick={rollable ? onRoll : onClick}
-      //aria-pressed communicates that a card is selected during setup
         aria-pressed={!rollable ? selected : undefined}
         className="flex h-full min-h-[inherit] w-full flex-col p-4 text-left"
       >
@@ -77,8 +75,6 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
           </div>
           {rollable ? (
             //This controls the badge in the upper right of the card.
-            //During setup it shows a circle that changes to a check when selected
-            //during the game it shows how many dice have been assigned to the card
             //im not sure if I like this because while it is consistent and communicative, I think its cluttered.
             <span className="rounded-full border border-white/15 bg-slate-950/45 px-2.5 py-1 text-xs text-white/80">
               {assignedCount}/2 dice
@@ -100,9 +96,7 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
         <div className="mt-5 flex flex-1 items-center justify-center gap-3">
           {skill.colors.map((color) => {
             //Here is where the colored sockets are built
-            //each color is assigned a key
             const socketKey = `${skill.id}:${color}`;
-            //and checks whether there is a die in the socket
             const die = assignments[socketKey];
             const style = colorStyles[color];
 
@@ -110,14 +104,9 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
               //If rollable is true, it renders the card for the gameplay screen
               <div
                 key={socketKey}
-                //stop propagation is used so that if you click on an element, that click doesnt accidently trigger parent elements
-                //in this case, clicking on the socket and preventing clicking the card at the same time
                 onClick={(event) => event.stopPropagation()}
-                //onDragOver and onDragEnter handle the response for their side of the drag and drop functionality
-                //The default behavior for browsers is to not allow drag and drop, so preventDefault needs to be used
                 onDragOver={(event) => event.preventDefault()}
                 onDragEnter={(event) => event.preventDefault()}
-                //onDrop calls the onDrop function passing the event, the skill id, and color of the dice
                 onDrop={(event) => onDrop(event, skill.id, color)}
                 className={`relative grid h-20 w-20 place-items-center rounded-xl border border-dashed bg-slate-950/45 transition ${
                   die ? `border-white/15 shadow-lg ${style.glow}` : "border-white/20 hover:border-white/50"
@@ -166,9 +155,6 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
           </span>
           {rollable ? (
             //this is the lower portion of the skill card
-            //in the game screen, it shows roll this skill/add maching dice
-            //if in setup, it shows 'requires'
-            //then it also updates the little badge on the lower right of the screen
             <span className="rounded-lg bg-slate-950/40 px-3 py-1 text-sm font-bold text-white">
               {result === null ? "Roll" : `Result  ${result}`}
             </span>
