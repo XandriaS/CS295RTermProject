@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { DiceIcon } from "./components/Dice.jsx";
+import { SkillCard } from "./components/SkillCard.jsx";
 
 const skills = [
   { id: "cleave", name: "Cleave", colors: ["red", "blue"] },
@@ -37,4 +39,110 @@ function App() {
   const [foxError, setFoxError] = useState("");
   const [isFetchingFox, setIsFetchingFox] = useState(false);
   const [notice, setNotice] = useState("");
+
+  return(
+    <form>
+      <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
+        <SectionHeading
+          eyebrow="Step 01"
+          title="Build your dice pool"
+          detail="Choose how many dice of each color go in the bag."
+        />
+        <div className="space-y-3">
+          {(["white", "blue", "red"]).map((color) => (
+            //the above line goes over the array of colors and creates a label and input for each.
+            <label
+              key={color}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-white/[0.035] p-3.5 transition hover:border-white/15"
+            >
+              <span className="flex items-center gap-3">
+                <DiceIcon color={color} className="h-12 w-12" />
+                <span>
+                  <span className="block font-semibold capitalize text-slate-100">{color} dice</span>
+                  <span className="text-xs text-slate-500">Six-sided</span>
+                </span>
+              </span>
+              <input
+                type="number"
+                min="1"
+                max="6"
+                required
+                value={counts[color]}
+                aria-label={`${color} dice count`}
+                onChange={(event) =>
+                  setCounts((current) => ({ ...current, [color]: Number(event.target.value) }))
+                }
+                className="h-11 w-16 rounded-xl border border-white/10 bg-slate-950/70 text-center text-lg font-bold text-white outline-none transition focus:border-amber-300/60"
+              />
+            </label>
+          ))}
+        </div>
+
+        <div className="mt-7 border-t border-white/10 pt-6">
+          <label htmlFor="hand-size" className="mb-3 flex items-end justify-between gap-3">
+            <span>
+              <span className="block font-semibold text-white">Hand size</span>
+              <span className="mt-1 block text-xs text-slate-500">Dice drawn each time you search the bag.</span>
+            </span>
+            <span className="text-2xl font-bold text-amber-200">{handSize}</span>
+          </label>
+          <input
+            id="hand-size"
+            type="range"
+            min="2"
+            max="6"
+            value={handSize}
+            onChange={(event) => setHandSize(Number(event.target.value))}
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-300"
+          />
+          <div className="mt-1 flex justify-between text-[10px] font-medium text-slate-600">
+            <span>2 dice</span>
+            <span>6 dice</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 sm:p-7">
+        <SectionHeading
+          eyebrow="Step 02"
+          title="Choose your skills"
+          detail="Select the cards you want to take with you."
+          action={
+            <span className="rounded-full border border-amber-200/20 bg-amber-200/10 px-3 py-1.5 text-xs font-semibold text-amber-100">
+              {selectedSkills.length} selected
+            </span>
+          }
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {skills.map((skill) => (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              selected={selectedSkills.includes(skill.id)}
+              onClick={() => toggleSkill(skill.id)}
+              assignments={{}}
+            />
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+          <p className="text-xs text-slate-500">
+            {selectedSkills.length === 0
+              ? "Select at least one skill card to start."
+              : "You can change your dice and cards between runs."}
+          </p>
+          <button
+            type="submit"
+            disabled={selectedSkills.length === 0}
+            className="rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Start your run <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+    </form>
+
+          
+  );
 }
+
+export default App;
