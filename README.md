@@ -1,3 +1,7 @@
+Xan's Dice Builder - CS295R Term Project
+An app that allows you to build a dice pool, pull hands of dice, and then use them to roll skills
+Written by Xan Kau, December 2026
+
 # AI USAGE
 I used copilot to translate parts of my original project into React, as well as used it for styling. The more complex logic was used as examples to build the less complex portions.
 AI was also used for the page setup and styling, based on my original web app.

@@ -106,7 +106,7 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
                 key={socketKey}
                 onClick={(event) => event.stopPropagation()}
                 onDragOver={(event) => event.preventDefault()}
-                onDragEnter={(event) => event.preventDefault()}
+                onDragEnter={(event) => event.preventDefault()}           
                 onDrop={(event) => onDrop(event, skill.id, color)}
                 className={`relative grid h-20 w-20 place-items-center rounded-xl border border-dashed bg-slate-950/45 transition ${
                   die ? `border-white/15 shadow-lg ${style.glow}` : "border-white/20 hover:border-white/50"
