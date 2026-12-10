@@ -126,8 +126,7 @@ export function SkillCard({ skill, selected, onClick, rollable = false, assignme
                   >
                     <DiceIcon color={die.color} />
                   </span>
-                ) : (
-                  //and if one has not
+                ) : (                  
                   <>                    
                     <span className={`h-9 w-9 rounded-full border-2 ${style.ring} ${style.dot} opacity-80`} />
                     <span className={`absolute -bottom-1 rounded-full bg-slate-950 px-2 text-[9px] font-bold uppercase ${style.text}`}>
